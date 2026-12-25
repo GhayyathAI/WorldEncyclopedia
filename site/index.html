@@ -4,60 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172b43">
-<title>موسوعة العالم | المعرفة بين يديك</title>
+<meta name="description" content="موسوعة العالم: مكتبة معرفية عربية تضم 500 مقالة في مجالات متنوعة، مع البحث والتصنيف وإمكانية الاستخدام دون اتصال.">
+<title>موسوعة العالم | المعرفة أقرب إليك</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff9ef;color:#172b43;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
-header{background:#172b43;color:white;padding:45px 20px;text-align:center}
-h1{font-size:clamp(32px,6vw,55px);margin:0;color:#e7c98f}
-main{max-width:950px;margin:auto;padding:20px}
-a{color:#876025}.btn{display:inline-block;background:#c49a54;color:#172b43;text-decoration:none;padding:12px 24px;border-radius:12px;font-weight:bold}
-input{width:100%;padding:15px;border:1px solid #d9c9aa;border-radius:12px;font-size:16px;margin:15px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-article,section{background:white;border:1px solid #eee3d0;border-radius:15px;padding:17px}
-article{cursor:pointer}h3{margin:4px 0}.cat{color:#946d32;font-size:13px}
-button{padding:12px 25px;border:0;border-radius:10px;background:#172b43;color:white;cursor:pointer;margin:15px}
-footer{text-align:center;padding:25px}
+:root{--navy:#172b43;--gold:#c9a365;--cream:#fff9ef;--ink:#25364a;--muted:#718096;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+a{color:inherit}
+header{background:radial-gradient(circle at 50% 0,#294867,var(--navy) 68%);color:white;padding:48px 20px 68px;text-align:center;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff15;border-radius:50%;top:-270px;right:-100px}
+.hero{max-width:850px;margin:auto;position:relative;z-index:1}
+.logo{width:118px;height:118px;object-fit:cover;border-radius:29px;border:2px solid #d6b878;box-shadow:0 14px 40px #0005}
+h1{font-size:clamp(34px,7vw,58px);color:#f0d49a;margin:15px 0 0;line-height:1.4}
+.subtitle{font-size:clamp(18px,3vw,24px);margin:4px 0;color:#fff}
+.hero p{color:#d7e0eb;max-width:650px;margin:12px auto 25px}
+.btn{display:inline-block;text-decoration:none;padding:13px 25px;border-radius:13px;font-weight:bold;background:linear-gradient(135deg,#e4c17e,#b68a45);color:#172b43;box-shadow:0 8px 24px #0003}
+.btn.secondary{background:#ffffff12;color:white;border:1px solid #ffffff55;margin-right:8px;box-shadow:none}
+main{max-width:1080px;margin:auto;padding:28px 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-45px;position:relative}
+.stat,.panel,.feature,.article{background:white;border:1px solid #eee5d7;border-radius:18px;box-shadow:0 8px 25px #273b5010}
+.stat{text-align:center;padding:17px 8px}
+.stat strong{display:block;font-size:25px;color:#a77c3c}
+.stat span{font-size:13px;color:var(--muted)}
+section{margin:48px 0}
+.section-title{text-align:center;margin-bottom:24px}
+.section-title h2{color:var(--navy);font-size:28px;margin:0}
+.section-title p{color:var(--muted);margin:5px 0}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.feature{padding:22px}
+.feature .symbol{font-size:28px}
+.feature h3{margin:5px 0;color:var(--navy)}
+.feature p{margin:0;color:var(--muted);font-size:14px}
+.panel{padding:22px}
+input{width:100%;padding:15px 17px;border:1px solid #e2d6c3;border-radius:13px;background:#fffdf9;font-size:16px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a36522}
+#count{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin-top:15px}
+.article{padding:17px;cursor:pointer;transition:.2s}
+.article:hover{transform:translateY(-3px);border-color:#d5b77f}
+.article h3{color:var(--navy);margin:3px 0}
+.article p{font-size:14px;color:var(--muted);margin:4px 0}
+.cat{color:#a77c3c;font-size:12px}
+#detail{margin:18px 0;padding:22px;border:1px solid #e7d7ba;border-radius:16px;background:#fff}
+#detail[hidden]{display:none}
+#detail h2{color:var(--navy)}
+#detail a{color:#987039}
+button{border:0;border-radius:11px;padding:12px 24px;background:var(--navy);color:white;font:inherit;cursor:pointer;margin-top:18px}
+.note{background:#f3eadb;border-radius:14px;padding:17px;color:#66563e;font-size:14px}
+footer{background:var(--navy);color:#dbe3eb;text-align:center;padding:30px 15px;margin-top:55px}
+footer strong{color:#e4c17e}
+@media(max-width:500px){header{padding-top:35px}.stats{gap:7px}.stat{padding:12px 4px}.stat strong{font-size:21px}.btn{display:block;margin:9px auto;max-width:260px}.btn.secondary{margin:9px auto}}
 </style>
 </head>
 <body>
 <header>
-<div style="font-size:44px">🌍</div><h1>موسوعة العالم</h1>
-<h2>المعرفة بين يديك</h2><p>500 مقالة في العلوم والتاريخ والجغرافيا والتكنولوجيا والطبيعة.</p>
+<div class="hero">
+<img class="logo" src="assets/icon.jpg" alt="شعار موسوعة العالم">
+<h1>موسوعة العالم</h1>
+<div class="subtitle">المعرفة أقرب إليك</div>
+<p>رحلة معرفية بين العلوم والتاريخ والجغرافيا والتكنولوجيا والطبيعة، في تجربة عربية سهلة ومنظمة.</p>
 <a class="btn" href="https://github.com/GhayyathAI/WorldEncyclopedia/releases/latest/download/WorldEncyclopedia.apk">تنزيل تطبيق Android</a>
+<a class="btn secondary" href="#explore">استكشف الموسوعة</a>
+</div>
 </header>
 <main>
-<h2>استكشف المعرفة</h2>
-<input id="q" placeholder="ابحث عن موضوع...">
-<p id="count">جارٍ التحميل...</p>
-<section id="detail" hidden></section>
+<div class="stats">
+<div class="stat"><strong>500</strong><span>مقالة معرفية</span></div>
+<div class="stat"><strong>متعدد</strong><span>مجالات متنوعة</span></div>
+<div class="stat"><strong>دون اتصال</strong><span>بعد تثبيت التطبيق</span></div>
+</div>
+
+<section>
+<div class="section-title"><h2>اكتشف عالم المعرفة</h2><p>محتوى متنوع يساعدك على الاستكشاف والتعلّم</p></div>
+<div class="features">
+<div class="feature"><div class="symbol">📚</div><h3>محتوى موسوعي</h3><p>مئات المقتطفات التعريفية من مقالات عربية في موضوعات متعددة.</p></div>
+<div class="feature"><div class="symbol">🔎</div><h3>بحث سريع</h3><p>ابحث عن الموضوع الذي تريده بالعنوان أو النص أو التصنيف.</p></div>
+<div class="feature"><div class="symbol">🗂️</div><h3>تصنيفات متنوعة</h3><p>استكشف المعرفة عبر مجالات وموضوعات مختلفة.</p></div>
+<div class="feature"><div class="symbol">📴</div><h3>استخدام دون اتصال</h3><p>تصفّح محتوى التطبيق بعد تثبيته دون الحاجة إلى اتصال دائم بالإنترنت.</p></div>
+<div class="feature"><div class="symbol">⭐</div><h3>المفضلة</h3><p>احتفظ بالموضوعات التي ترغب في الرجوع إليها داخل التطبيق.</p></div>
+<div class="feature"><div class="symbol">🔗</div><h3>مصادر المقالات</h3><p>انتقل إلى المقالة الأصلية وتعرّف على مصدر المحتوى ومؤلفيه.</p></div>
+</div>
+</section>
+
+<section id="explore">
+<div class="section-title"><h2>استكشف المقالات</h2><p>جرّب البحث في عينة الموسوعة مباشرة من الموقع</p></div>
+<div class="panel">
+<input id="q" type="search" placeholder="اكتب اسم موضوع أو كلمة للبحث..." aria-label="البحث في المقالات">
+<p id="count">جارٍ تحميل المقالات...</p>
+<div id="detail" hidden></div>
 <div class="grid" id="articles"></div>
 <button id="more" hidden>عرض المزيد</button>
-<h3>المصادر والترخيص</h3>
-<p>المحتوى مقتطف من ويكيبيديا العربية. تتوفر روابط المقالات الأصلية ومؤلفيها، وفق
-<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
-</main><footer>إعداد وتطوير: محمد عبد الرحمن غياث</footer>
+</div>
+</section>
+
+<section>
+<div class="section-title"><h2>كيف تبدأ؟</h2><p>خطوات بسيطة للوصول إلى المعرفة</p></div>
+<div class="panel">
+<p><strong>١.</strong> نزّل تطبيق موسوعة العالم من زر التنزيل.</p>
+<p><strong>٢.</strong> ثبّت التطبيق على جهاز Android.</p>
+<p><strong>٣.</strong> تصفّح التصنيفات أو استخدم البحث للوصول إلى الموضوع المطلوب.</p>
+<p><strong>٤.</strong> أضف الموضوعات المهمة إلى المفضلة وارجع إلى مصادرها الأصلية.</p>
+</div>
+</section>
+
+<section>
+<div class="section-title"><h2>المصادر وحقوق المحتوى</h2></div>
+<div class="note">المقالات المعروضة مقتطفات من ويكيبيديا العربية، مع روابط للمقالات الأصلية ومعلومات المؤلفين. يُتاح المحتوى وفق ترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/">المشاع الإبداعي: النسبة - المشاركة بالمثل 4.0 (CC BY-SA 4.0)</a>. المقتطفات تعريفية ولا تمثل مراجعة علمية مستقلة.</div>
+</section>
+</main>
+<footer>
+<strong>موسوعة العالم</strong><br>
+إعداد وتطوير: محمد عبد الرحمن غياث
+</footer>
 <script>
 let all=[],filtered=[],shown=0;
 const box=document.getElementById('articles'),q=document.getElementById('q'),more=document.getElementById('more');
 function render(reset=false){
  if(reset){shown=0;box.replaceChildren();document.getElementById('detail').hidden=true}
- const part=filtered.slice(shown,shown+30);
+ const part=filtered.slice(shown,shown+24);
  part.forEach(a=>{
   const el=document.createElement('article'),cat=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');
-  cat.className='cat';cat.textContent=a.category;h.textContent=a.title;p.textContent=a.extract.slice(0,180)+'…';
+  el.className='article';cat.className='cat';cat.textContent=a.category||'مقالة معرفية';
+  h.textContent=a.title;p.textContent=(a.extract||'').slice(0,170)+'…';
   el.append(cat,h,p);
   el.onclick=()=>{
    const d=document.getElementById('detail');d.replaceChildren();d.hidden=false;
    const h=document.createElement('h2'),p=document.createElement('p'),link=document.createElement('a');
-   h.textContent=a.title;p.textContent=a.extract;link.textContent='المقالة الأصلية ومؤلفوها — ويكيبيديا العربية';link.href=a.url;
-   d.append(h,p,link);d.scrollIntoView({behavior:'smooth'});
-  };box.append(el);
+   h.textContent=a.title;p.textContent=a.extract;link.textContent='قراءة المقالة الأصلية ومؤلفوها';link.href=a.url;link.target='_blank';link.rel='noopener';
+   d.append(h,p,link);d.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  box.append(el);
  });
  shown+=part.length;more.hidden=shown>=filtered.length;
- document.getElementById('count').textContent='عدد النتائج: '+filtered.length;
+ document.getElementById('count').textContent='عدد النتائج: '+filtered.length+' من '+all.length;
 }
 q.oninput=()=>{const s=q.value.trim().toLowerCase();filtered=all.filter(a=>(a.title+' '+a.extract+' '+a.category).toLowerCase().includes(s));render(true)};
 more.onclick=()=>render();
-fetch('data/articles.json').then(r=>r.json()).then(d=>{all=d.articles;filtered=all;render(true)}).catch(()=>document.getElementById('count').textContent='تعذر تحميل المقالات.');
+fetch('data/articles.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{all=d.articles||[];filtered=all;render(true)}).catch(()=>document.getElementById('count').textContent='تعذر تحميل المقالات حاليًا. يمكنك استخدام تطبيق Android.');
 </script>
-</body></html>
+</body>
+</html>
