@@ -34,4 +34,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${GITHUB_RUN_NUMBER}" WorldEncyclopedia.apk --title "موسوعة العالم 1.0.${GITHUB_RUN_NUMBER}" --notes "تطبيق موسوعي عربي يضم 500 مقالة." --latest
+          gh release create "v1.0.${GITHUB_RUN_NUMBER}" WorldEncyclopedia.apk --title "موسوعة العالم 1.0.${GITHUB_RUN_NUMBER}" --notes "تطبيق الموسوعة المختصرة، ويضم 2546 مقالة معرفية." --latest

@@ -10,9 +10,9 @@
 :root{--navy:#172b43;--gold:#c9a365;--cream:#fff9ef;--ink:#25364a;--muted:#718096;--white:#fff}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+body{margin:0;background:#f7eee5;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
 a{color:inherit}
-header{background:radial-gradient(circle at 50% 0,#294867,var(--navy) 68%);color:white;padding:48px 20px 68px;text-align:center;position:relative;overflow:hidden}
+header{background:radial-gradient(circle at 50% 0,#a66c50,#56372f 72%);color:white;padding:48px 20px 68px;text-align:center;position:relative;overflow:hidden}
 header:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff15;border-radius:50%;top:-270px;right:-100px}
 .hero{max-width:850px;margin:auto;position:relative;z-index:1}
 .logo{width:118px;height:118px;object-fit:cover;border-radius:29px;border:2px solid #d6b878;box-shadow:0 14px 40px #0005}
@@ -63,15 +63,15 @@ footer strong{color:#e4c17e}
 <img class="logo" src="assets/icon.jpg" alt="شعار الموسوعة المختصرة">
 <h1>الموسوعة المختصرة</h1>
 <div class="subtitle">المعرفة أقرب إليك</div>
-<div style="margin-top:8px;color:#e4c17e;font-size:14px">الإصدار الحالي: 1.0.4</div>
+<div style="margin-top:8px;color:#e4c17e;font-size:14px">الإصدار الحالي: 1.0.7</div>
 <p>رحلة معرفية بين العلوم والتاريخ والجغرافيا والتكنولوجيا والطبيعة، في تجربة عربية سهلة ومنظمة.</p>
-<a class="btn" href="https://github.com/GhayyathAI/WorldEncyclopedia/releases/download/v1.0.4/WorldEncyclopedia.apk">تنزيل تطبيق Android</a>
+<a class="btn" href="https://github.com/GhayyathAI/WorldEncyclopedia/releases/download/v1.0.7/WorldEncyclopedia.apk">تنزيل تطبيق Android</a>
 <a class="btn secondary" href="#explore">مميزات التطبيق</a>
 </div>
 </header>
 <main>
 <div class="stats">
-<div class="stat"><strong>500</strong><span>مقالة معرفية</span></div>
+<div class="stat"><strong id="article-count">2546</strong><span>مقالة معرفية</span></div>
 <div class="stat"><strong>متعدد</strong><span>مجالات متنوعة</span></div>
 <div class="stat"><strong>دون اتصال</strong><span>بعد تثبيت التطبيق</span></div>
 </div>
@@ -79,7 +79,7 @@ footer strong{color:#e4c17e}
 <section id="features">
 <div class="section-title"><h2>اكتشف عالم المعرفة</h2><p>محتوى متنوع يساعدك على الاستكشاف والتعلّم</p></div>
 <div class="features">
-<div class="feature"><div class="symbol">📚</div><h3>محتوى موسوعي</h3><p>مئات المقتطفات التعريفية من مقالات عربية في موضوعات متعددة.</p></div>
+<div class="feature"><div class="symbol">📚</div><h3>محتوى موسوعي</h3><p>آلاف المقتطفات التعريفية من مقالات عربية في موضوعات متعددة.</p></div>
 <div class="feature"><div class="symbol">🔎</div><h3>بحث سريع</h3><p>ابحث عن الموضوع الذي تريده بالعنوان أو النص أو التصنيف.</p></div>
 <div class="feature"><div class="symbol">🗂️</div><h3>تصنيفات متنوعة</h3><p>استكشف المعرفة عبر مجالات وموضوعات مختلفة.</p></div>
 <div class="feature"><div class="symbol">📴</div><h3>استخدام دون اتصال</h3><p>تصفّح محتوى التطبيق بعد تثبيته دون الحاجة إلى اتصال دائم بالإنترنت.</p></div>
@@ -107,5 +107,10 @@ footer strong{color:#e4c17e}
 إعداد وتطوير: محمد عبد الرحمن غياث
 </footer>
 
+<script>
+fetch("data/articles.json").then(r=>{if(!r.ok)throw new Error("data");return r.json()})
+.then(d=>{const n=Array.isArray(d.articles)?d.articles.length:Number(d.count);if(Number.isFinite(n))document.getElementById("article-count").textContent=n.toLocaleString("ar")})
+.catch(()=>{});
+</script>
 </body>
 </html>

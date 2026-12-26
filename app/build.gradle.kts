@@ -10,8 +10,8 @@ android {
   applicationId = "com.ghayyathai.worldencyclopedia"
   minSdk = 23
   targetSdk = 35
-  versionCode = 1
-  versionName = "1.0.0"
+  versionCode = 7
+  versionName = "1.0.7"
  }
  buildFeatures { compose = true }
  compileOptions {

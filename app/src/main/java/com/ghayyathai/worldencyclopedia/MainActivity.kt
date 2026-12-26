@@ -23,9 +23,9 @@ import org.json.JSONObject
 
 data class Article(val id:String,val title:String,val category:String,val extract:String,val url:String)
 
-private val navy=Color(0xFF172B43)
-private val gold=Color(0xFFB68A45)
-private val cream=Color(0xFFFFF9EF)
+private val navy=Color(0xFF56372F)
+private val gold=Color(0xFFB56E45)
+private val cream=Color(0xFFFFF4E8)
 
 private fun loadArticles(context:Context):List<Article> {
  val raw=context.assets.open("articles.json").bufferedReader().use { it.readText() }
@@ -66,15 +66,15 @@ private fun Screen() {
  }
  Scaffold(containerColor=cream,topBar={
   TopAppBar(title={ Column {
-   Text("موسوعة العالم",fontWeight=FontWeight.Bold)
+   Text("الموسوعة المختصرة",fontWeight=FontWeight.Bold)
    Text("المعرفة بين يديك",style=MaterialTheme.typography.labelSmall)
-  }},colors=TopAppBarDefaults.topAppBarColors(containerColor=navy,titleContentColor=Color.White))
+  }},colors=TopAppBarDefaults.topAppBarColors(containerColor=Color(0xFF754536),titleContentColor=Color.White))
  }) { padding ->
   Column(Modifier.fillMaxSize().padding(padding).padding(horizontal=14.dp)) {
    Spacer(Modifier.height(12.dp))
-   Text("اكتشف العالم من حولك",style=MaterialTheme.typography.headlineSmall,
+   Text("اكتشف عالم المعرفة",style=MaterialTheme.typography.headlineSmall,
     fontWeight=FontWeight.Bold,color=navy)
-   Text("500 مقالة معرفية • تعمل دون إنترنت",color=Color.Gray)
+   Text("${articles.size} مقالة معرفية • تعمل دون إنترنت",color=Color(0xFF795B4B))
    Spacer(Modifier.height(10.dp))
    OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),
     placeholder={Text("ابحث في الموسوعة...")},singleLine=true,shape=RoundedCornerShape(15.dp))
