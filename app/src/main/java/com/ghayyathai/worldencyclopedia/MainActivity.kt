@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -94,325 +95,290 @@ class MainActivity:ComponentActivity() {
                     )
                 ) {
                     Screen()
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
+      @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Screen() {
-    val context=LocalContext.current
-    val articles=remember { loadArticles(context) }
-    val prefs=remember { context.getSharedPreferences("world",Context.MODE_PRIVATE) }
+    val context = LocalContext.current
+    val articles = remember { loadArticles(context) }
+    val prefs = remember { context.getSharedPreferences("world", Context.MODE_PRIVATE) }
 
     var favorites by remember {
-        mutableStateOf(prefs.getStringSet("favorites",emptySet())?.toSet() ?: emptySet())
+        mutableStateOf(prefs.getStringSet("favorites", emptySet())?.toSet() ?: emptySet())
     }
     var query by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("الكل") }
+    var openedCategory by remember { mutableStateOf<String?>(null) }
     var onlyFavorites by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Article?>(null) }
 
-    val categoryStats=remember(articles) {
-        articles.groupingBy { it.category }.eachCount()
-            .toList().sortedBy { it.first }
+    val categoryStats = remember(articles) {
+        articles.groupingBy { it.category }.eachCount().toList().sortedBy { it.first }
     }
 
-    val filtered=articles.filter {
-        (category=="الكل" || category=="جميع المقالات" || it.category==category) &&
-        (!onlyFavorites || it.id in favorites) &&
-        (query.isBlank() ||
-            it.title.contains(query.trim(),true) ||
-            it.extract.contains(query.trim(),true))
+    BackHandler(enabled = selected != null || openedCategory != null) {
+        if (selected != null) selected = null
+        else {
+            openedCategory = null
+            query = ""
+            onlyFavorites = false
+        }
+    }
+
+    val visibleArticles = articles.filter { a ->
+        (openedCategory == null || openedCategory == "جميع المقالات" ||
+            a.category == openedCategory) &&
+        (!onlyFavorites || a.id in favorites) &&
+        (query.isBlank() || a.title.contains(query.trim(), true) ||
+            a.extract.contains(query.trim(), true))
     }
 
     Scaffold(
-        containerColor=cream,
-        topBar={
+        containerColor = cream,
+        topBar = {
             TopAppBar(
-                title={
+                title = {
                     Column {
-                        Text("الموسوعة المختصرة",fontWeight=FontWeight.Bold)
-                        Text("المعرفة بين يديك",style=MaterialTheme.typography.labelSmall)
+                        Text("الموسوعة المختصرة", fontWeight = FontWeight.Bold)
+                        Text("المعرفة بين يديك", style = MaterialTheme.typography.labelSmall)
                     }
                 },
-                colors=TopAppBarDefaults.topAppBarColors(
-                    containerColor=navy,
-                    titleContentColor=Color.White
+                navigationIcon = {
+                    if (selected != null || openedCategory != null) {
+                        TextButton(onClick = {
+                            if (selected != null) selected = null
+                            else {
+                                openedCategory = null
+                                query = ""
+                                onlyFavorites = false
+                            }
+                        }) { Text("رجوع", color = Color.White) }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = navy, titleContentColor = Color.White
                 )
             )
         },
-        bottomBar={
-            Surface(color=Color.White,shadowElevation=8.dp) {
+        bottomBar = {
+            Surface(color = Color.White, shadowElevation = 8.dp) {
                 Button(
-                    onClick={
-                        context.startActivity(
-                            Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("https://wa.me/967778480055")
-                            )
-                        )
+                    onClick = {
+                        context.startActivity(Intent(
+                            Intent.ACTION_VIEW, Uri.parse("https://wa.me/967778480055")
+                        ))
                     },
-                    modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp, vertical=9.dp),
-                    shape=RoundedCornerShape(15.dp),
-                    colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF218C55))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                    shape = RoundedCornerShape(15.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF218C55))
                 ) {
-                    Text(
-                        "تواصل مع المطور عبر واتساب",
-                        color=Color.White,
-                        fontWeight=FontWeight.Bold
-                    )
+                    Text("تواصل مع المطور عبر واتساب", color = Color.White,
+                        fontWeight = FontWeight.Bold)
                 }
             }
         }
     ) { padding ->
-        Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .padding(horizontal=14.dp)
-        ) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp)) {
             Spacer(Modifier.height(12.dp))
-
-            Text(
-                "اكتشف عالم المعرفة",
-                style=MaterialTheme.typography.headlineSmall,
-                fontWeight=FontWeight.Bold,
-                color=navy
-            )
-            Text(
-                "${articles.size} مقالة معرفية • تعمل دون إنترنت",
-                color=muted
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value=query,
-                onValueChange={query=it},
-                modifier=Modifier.fillMaxWidth(),
-                placeholder={Text("ابحث في الموسوعة...")},
-                singleLine=true,
-                shape=RoundedCornerShape(15.dp)
-            )
-
-            Spacer(Modifier.height(7.dp))
-
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected=category=="الكل" && !onlyFavorites,
-                    onClick={
-                        category="الكل"
-                        onlyFavorites=false
-                    },
-                    label={Text("كل الأقسام")}
-                )
-                FilterChip(
-                    selected=onlyFavorites,
-                    onClick={onlyFavorites=!onlyFavorites},
-                    label={Text("المفضلة")}
-                )
-            }
-
-            if(category=="الكل" && !onlyFavorites && query.isBlank()) {
-            Row(
-                modifier=Modifier.fillMaxWidth(),
-                verticalAlignment=Alignment.CenterVertically
-            ) {
-                Text(
-                    "تصفح الأقسام",
-                    color=navy,
-                    fontWeight=FontWeight.Bold,
-                    style=MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.weight(1f))
-                Text("${categoryStats.size} تصنيفًا",color=muted,
-                    style=MaterialTheme.typography.labelSmall)
-            }
-
-            Spacer(Modifier.height(6.dp))
-
-            LazyVerticalGrid(
-                columns=GridCells.Fixed(2),
-                modifier=Modifier.fillMaxWidth().height(390.dp),
-                horizontalArrangement=Arrangement.spacedBy(9.dp),
-                verticalArrangement=Arrangement.spacedBy(9.dp),
-                contentPadding=PaddingValues(bottom=5.dp)
-            ) {
-                items(listOf("جميع المقالات" to articles.size) + categoryStats,key={it.first}) { item ->
-                    val name=item.first
-                    val count=item.second
-                    val active=false
-
+            when {
+                selected != null -> {
+                    val a = selected!!
+                    Text(a.category, color = gold, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text(a.title, color = navy, fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(12.dp))
                     Card(
-                        modifier=Modifier.fillMaxWidth()
-                            .height(108.dp)
-                            .clickable {
-                                category=name
-                                onlyFavorites=false
-                            },
-                        shape=RoundedCornerShape(16.dp),
-                        colors=CardDefaults.cardColors(
-                            containerColor=if(active) Color(0xFFF0DDCC) else Color.White
-                        ),
-                        border=BorderStroke(
-                            if(active) 1.5.dp else 0.5.dp,
-                            if(active) gold else Color(0xFFE9DCCF)
-                        ),
-                        elevation=CardDefaults.cardElevation(3.dp)
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White)
                     ) {
-                        Row(
-                            modifier=Modifier.fillMaxSize().padding(9.dp),
-                            verticalAlignment=Alignment.CenterVertically,
-                            horizontalArrangement=Arrangement.spacedBy(9.dp)
+                        Column(
+                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
                         ) {
-                            Box(
-                                modifier=Modifier.size(49.dp)
-                                    .background(
-                                        Color(0xFFFFF0E3),
-                                        RoundedCornerShape(15.dp)
-                                    ),
-                                contentAlignment=Alignment.Center
-                            ) {
-                                Image(
-                                    painter=painterResource(categoryIcon(name)),
-                                    contentDescription=name,
-                                    modifier=Modifier.size(39.dp),
-                                    contentScale=ContentScale.Fit
-                                )
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    name,
-                                    color=navy,
-                                    fontWeight=FontWeight.Bold,
-                                    maxLines=2,
-                                    overflow=TextOverflow.Ellipsis,
-                                    style=MaterialTheme.typography.bodyMedium
-                                )
-                                Text(
-                                    "$count مقالة",
-                                    color=muted,
-                                    style=MaterialTheme.typography.labelSmall
-                                )
-                            }
+                            Text(a.extract, color = Color.DarkGray,
+                                style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(18.dp))
+                            Text("المصدر: ويكيبيديا العربية", color = navy,
+                                fontWeight = FontWeight.Bold)
+                            Text("النص المعروض هو النص المتاح في بيانات الموسوعة.")
+                            TextButton(onClick = {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.url)))
+                            }) { Text("فتح المقالة الأصلية ومؤلفيها") }
+                            TextButton(onClick = {
+                                context.startActivity(Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://creativecommons.org/licenses/by-sa/4.0/")))
+                            }) { Text("ترخيص CC BY-SA 4.0") }
+                            Spacer(Modifier.height(12.dp))
+                            Text("إعداد وتطوير: محمد عبد الرحمن غياث", color = muted)
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            val updated = favorites.toMutableSet()
+                            if (!updated.add(a.id)) updated.remove(a.id)
+                            favorites = updated.toSet()
+                            prefs.edit().putStringSet("favorites", updated).apply()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = navy)
+                    ) {
+                        Text(if (a.id in favorites) "★ إزالة من المفضلة" else "☆ أضف إلى المفضلة")
+                    }
                 }
-            }
 
-            } else {
-                TextButton(onClick={
-                    category="الكل"
-                    onlyFavorites=false
-                    query=""
-                }) { Text("← العودة إلى الأقسام") }
-            }
-
-            if(category!="الكل" || onlyFavorites || query.isNotBlank()) {
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Text(
-                        if(category=="الكل") "جميع المقالات" else category,
-                        color=navy,
-                        fontWeight=FontWeight.Bold
+                openedCategory == null -> {
+                    Text("اكتشف عالم المعرفة",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold, color = navy)
+                    Text("${articles.size} مقالة معرفية • تعمل دون إنترنت", color = muted)
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = query, onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("ابحث في الموسوعة...") },
+                        singleLine = true, shape = RoundedCornerShape(15.dp)
                     )
-                    Spacer(Modifier.weight(1f))
-                    Text("النتائج: ${filtered.size}",color=muted,
-                        style=MaterialTheme.typography.labelMedium)
-                }
-
-                Spacer(Modifier.height(6.dp))
-
-                LazyColumn(
-                    modifier=Modifier.weight(1f),
-                    verticalArrangement=Arrangement.spacedBy(9.dp),
-                    contentPadding=PaddingValues(bottom=12.dp)
-                ) {
-                    items(filtered,key={it.id}) { article ->
-                        Card(
-                            modifier=Modifier.fillMaxWidth()
-                                .clickable { selected=article },
-                            shape=RoundedCornerShape(17.dp),
-                            colors=CardDefaults.cardColors(containerColor=Color.White),
-                            elevation=CardDefaults.cardElevation(2.dp)
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = !onlyFavorites,
+                            onClick = { onlyFavorites = false }, label = { Text("كل الأقسام") })
+                        FilterChip(selected = onlyFavorites,
+                            onClick = { onlyFavorites = !onlyFavorites },
+                            label = { Text("المفضلة") })
+                    }
+                    if (query.isNotBlank() || onlyFavorites) {
+                        Text("نتائج البحث والمفضلة: ${visibleArticles.size}",
+                            color = navy, fontWeight = FontWeight.Bold)
+                        LazyColumn(Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(9.dp),
+                            contentPadding = PaddingValues(vertical = 10.dp)) {
+                            items(visibleArticles, key = { it.id }) { a ->
+                                ArticleNavigationCard(a, a.id in favorites,
+                                    { selected = a }, {
+                                        val u = favorites.toMutableSet()
+                                        if (!u.add(a.id)) u.remove(a.id)
+                                        favorites = u.toSet()
+                                        prefs.edit().putStringSet("favorites", u).apply()
+                                    })
+                            }
+                        }
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("تصفح الأقسام", color = navy,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.weight(1f))
+                            Text("${categoryStats.size} قسمًا", color = muted)
+                        }
+                        Spacer(Modifier.height(7.dp))
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(9.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp),
+                            contentPadding = PaddingValues(bottom = 10.dp)
                         ) {
-                            Column(Modifier.padding(14.dp)) {
-                                Text(
-                                    article.category,
-                                    color=gold,
-                                    style=MaterialTheme.typography.labelMedium
-                                )
-                                Text(
-                                    article.title,
-                                    fontWeight=FontWeight.Bold,
-                                    style=MaterialTheme.typography.titleMedium,
-                                    color=navy
-                                )
-                                Spacer(Modifier.height(5.dp))
-                                Text(
-                                    article.extract,
-                                    maxLines=3,
-                                    color=Color.DarkGray
-                                )
-                                TextButton(
-                                    onClick={
-                                        val updated=favorites.toMutableSet()
-                                        if(!updated.add(article.id)) updated.remove(article.id)
-                                        favorites=updated.toSet()
-                                        prefs.edit().putStringSet("favorites",updated).apply()
-                                    }
+                            items(listOf("جميع المقالات" to articles.size) + categoryStats,
+                                key = { it.first }) { item ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().height(108.dp).clickable {
+                                        openedCategory = item.first
+                                        query = ""
+                                        onlyFavorites = false
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                                    border = BorderStroke(0.5.dp, Color(0xFFE9DCCF)),
+                                    elevation = CardDefaults.cardElevation(3.dp)
                                 ) {
-                                    Text(
-                                        if(article.id in favorites) "★ محفوظة" else "☆ أضف للمفضلة"
-                                    )
+                                    Row(Modifier.fillMaxSize().padding(9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                        Box(
+                                            Modifier.size(49.dp).background(
+                                                Color(0xFFFFF0E3), RoundedCornerShape(15.dp)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Image(painterResource(categoryIcon(item.first)),
+                                                contentDescription = item.first,
+                                                modifier = Modifier.size(39.dp),
+                                                contentScale = ContentScale.Fit)
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            Text(item.first, color = navy,
+                                                fontWeight = FontWeight.Bold, maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                style = MaterialTheme.typography.bodyMedium)
+                                            Text("${item.second} مقالة", color = muted,
+                                                style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
+                else -> {
+                    Text(openedCategory!!, color = navy, fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall)
+                    Text("${visibleArticles.size} مقالة", color = muted)
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = query, onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("ابحث في هذا القسم...") },
+                        singleLine = true, shape = RoundedCornerShape(15.dp)
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    FilterChip(selected = onlyFavorites,
+                        onClick = { onlyFavorites = !onlyFavorites },
+                        label = { Text("المفضلة فقط") })
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(9.dp),
+                        contentPadding = PaddingValues(vertical = 10.dp)
+                    ) {
+                        items(visibleArticles, key = { it.id }) { a ->
+                            ArticleNavigationCard(a, a.id in favorites,
+                                { selected = a }, {
+                                    val u = favorites.toMutableSet()
+                                    if (!u.add(a.id)) u.remove(a.id)
+                                    favorites = u.toSet()
+                                    prefs.edit().putStringSet("favorites", u).apply()
+                                })
+                        }
+                    }
+                }
+            }
         }
     }
+}
 
-    selected?.let { a ->
-        AlertDialog(
-            onDismissRequest={selected=null},
-            title={Text(a.title,fontWeight=FontWeight.Bold)},
-            text={
-                Column(
-                    Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState())
-                ) {
-                    Text(a.category,color=gold)
-                    Spacer(Modifier.height(10.dp))
-                    Text(a.extract)
-                    Spacer(Modifier.height(14.dp))
-                    Text("المصدر: ويكيبيديا العربية")
-                    Text("النص مقتطف من مقدمة المقالة؛ المؤلفون في سجل الصفحة الأصلية.")
-                    TextButton(
-                        onClick={
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW,Uri.parse(a.url))
-                            )
-                        }
-                    ) { Text("المقالة ومؤلفوها") }
-                    TextButton(
-                        onClick={
-                            context.startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse("https://creativecommons.org/licenses/by-sa/4.0/")
-                                )
-                            )
-                        }
-                    ) { Text("ترخيص CC BY-SA 4.0") }
-                    Text("إعداد وتطوير: محمد عبد الرحمن غياث")
-                }
-            },
-            confirmButton={
-                TextButton(onClick={selected=null}) { Text("إغلاق") }
+@Composable
+private fun ArticleNavigationCard(
+    article: Article,
+    isFavorite: Boolean,
+    onOpen: () -> Unit,
+    onFavorite: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        shape = RoundedCornerShape(17.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(article.category, color = gold,
+                style = MaterialTheme.typography.labelMedium)
+            Text(article.title, fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium, color = navy)
+            Spacer(Modifier.height(5.dp))
+            Text(article.extract, maxLines = 3, color = Color.DarkGray)
+            TextButton(onClick = onFavorite) {
+                Text(if (isFavorite) "★ محفوظة" else "☆ أضف للمفضلة")
             }
-        )
+        }
     }
 }
+
