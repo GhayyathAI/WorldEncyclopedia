@@ -57,15 +57,25 @@ private fun loadArticles(context:Context):List<Article> {
 private fun categoryIcon(name:String):Int {
     val n=name.lowercase()
     return when {
-        n.contains("قرآن") || n.contains("تفسير") || n.contains("قران") -> R.drawable.ic_quran
-        n.contains("حديث") || n.contains("سنة") -> R.drawable.ic_hadith
-        n.contains("فقه") || n.contains("عقيدة") || n.contains("شرع") -> R.drawable.ic_scale
-        n.contains("تاريخ") || n.contains("حضار") || n.contains("آثار") -> R.drawable.ic_history
-        n.contains("جغراف") || n.contains("بلدان") -> R.drawable.ic_globe
-        n.contains("طبيع") || n.contains("أحياء") || n.contains("بيئ") -> R.drawable.ic_nature
-        n.contains("لغة") || n.contains("أدب") || n.contains("نحو") -> R.drawable.ic_language
-        n.contains("علوم") || n.contains("فيزياء") || n.contains("كيمياء") ||
-            n.contains("حاسوب") || n.contains("رياض") || n.contains("فلك") -> R.drawable.ic_science
+        n.contains("قرآن") || n.contains("تفسير") || n.contains("قران") ->
+            R.drawable.ic_quran
+        n.contains("حديث") || n.contains("سنة") ->
+            R.drawable.ic_hadith
+        n.contains("فقه") || n.contains("عقيدة") || n.contains("شرع") ->
+            R.drawable.ic_scale
+        n.contains("تاريخ") || n.contains("حضار") || n.contains("آثار") ->
+            R.drawable.ic_history
+        n.contains("جغراف") || n.contains("بلدان") ->
+            R.drawable.ic_globe
+        n.contains("طبيع") || n.contains("أحياء") || n.contains("بيئ") ->
+            R.drawable.ic_nature
+        n.contains("لغة") || n.contains("أدب") || n.contains("نحو") ->
+            R.drawable.ic_language
+        n.contains("تقنية") || n.contains("تكنولوجيا") ||
+        n.contains("علوم") || n.contains("فيزياء") ||
+        n.contains("كيمياء") || n.contains("حاسوب") ||
+        n.contains("رياض") || n.contains("فلك") ->
+            R.drawable.ic_science
         else -> R.drawable.ic_knowledge
     }
 }
@@ -224,7 +234,7 @@ private fun Screen() {
 
             LazyVerticalGrid(
                 columns=GridCells.Fixed(2),
-                modifier=Modifier.fillMaxWidth().height(205.dp),
+                modifier=Modifier.fillMaxWidth().height(390.dp),
                 horizontalArrangement=Arrangement.spacedBy(9.dp),
                 verticalArrangement=Arrangement.spacedBy(9.dp),
                 contentPadding=PaddingValues(bottom=5.dp)
@@ -236,7 +246,7 @@ private fun Screen() {
 
                     Card(
                         modifier=Modifier.fillMaxWidth()
-                            .height(91.dp)
+                            .height(108.dp)
                             .clickable {
                                 category=if(active) "الكل" else name
                                 onlyFavorites=false
@@ -249,19 +259,28 @@ private fun Screen() {
                             if(active) 1.5.dp else 0.5.dp,
                             if(active) gold else Color(0xFFE9DCCF)
                         ),
-                        elevation=CardDefaults.cardElevation(1.dp)
+                        elevation=CardDefaults.cardElevation(3.dp)
                     ) {
                         Row(
                             modifier=Modifier.fillMaxSize().padding(9.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(9.dp)
                         ) {
-                            Image(
-                                painter=painterResource(categoryIcon(name)),
-                                contentDescription=name,
-                                modifier=Modifier.size(39.dp),
-                                contentScale=ContentScale.Fit
-                            )
+                            Box(
+                                modifier=Modifier.size(49.dp)
+                                    .background(
+                                        Color(0xFFFFF0E3),
+                                        RoundedCornerShape(15.dp)
+                                    ),
+                                contentAlignment=Alignment.Center
+                            ) {
+                                Image(
+                                    painter=painterResource(categoryIcon(name)),
+                                    contentDescription=name,
+                                    modifier=Modifier.size(39.dp),
+                                    contentScale=ContentScale.Fit
+                                )
+                            }
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     name,
