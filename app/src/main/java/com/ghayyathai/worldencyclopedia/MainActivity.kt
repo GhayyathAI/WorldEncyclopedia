@@ -121,7 +121,7 @@ private fun Screen() {
     }
 
     val filtered=articles.filter {
-        (category=="الكل" || it.category==category) &&
+        (category=="الكل" || category=="جميع المقالات" || it.category==category) &&
         (!onlyFavorites || it.id in favorites) &&
         (query.isBlank() ||
             it.title.contains(query.trim(),true) ||
@@ -215,6 +215,7 @@ private fun Screen() {
                 )
             }
 
+            if(category=="الكل" && !onlyFavorites && query.isBlank()) {
             Row(
                 modifier=Modifier.fillMaxWidth(),
                 verticalAlignment=Alignment.CenterVertically
@@ -239,16 +240,16 @@ private fun Screen() {
                 verticalArrangement=Arrangement.spacedBy(9.dp),
                 contentPadding=PaddingValues(bottom=5.dp)
             ) {
-                items(categoryStats,key={it.first}) { item ->
+                items(listOf("جميع المقالات" to articles.size) + categoryStats,key={it.first}) { item ->
                     val name=item.first
                     val count=item.second
-                    val active=category==name && !onlyFavorites
+                    val active=false
 
                     Card(
                         modifier=Modifier.fillMaxWidth()
                             .height(108.dp)
                             .clickable {
-                                category=if(active) "الكل" else name
+                                category=name
                                 onlyFavorites=false
                             },
                         shape=RoundedCornerShape(16.dp),
@@ -299,6 +300,14 @@ private fun Screen() {
                         }
                     }
                 }
+            }
+
+            } else {
+                TextButton(onClick={
+                    category="الكل"
+                    onlyFavorites=false
+                    query=""
+                }) { Text("← العودة إلى الأقسام") }
             }
 
             if(category!="الكل" || onlyFavorites || query.isNotBlank()) {
