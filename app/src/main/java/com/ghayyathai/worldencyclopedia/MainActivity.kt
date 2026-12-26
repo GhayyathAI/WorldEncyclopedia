@@ -95,7 +95,14 @@ class MainActivity:ComponentActivity() {
                     )
                 ) {
                     Screen()
-      @OptIn(ExperimentalMaterial3Api::class)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 private fun Screen() {
     val context = LocalContext.current
