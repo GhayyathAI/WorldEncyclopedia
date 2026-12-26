@@ -301,66 +301,69 @@ private fun Screen() {
                 }
             }
 
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                Text(
-                    if(category=="الكل") "جميع المقالات" else category,
-                    color=navy,
-                    fontWeight=FontWeight.Bold
-                )
-                Spacer(Modifier.weight(1f))
-                Text("النتائج: ${filtered.size}",color=muted,
-                    style=MaterialTheme.typography.labelMedium)
-            }
+            if(category!="الكل" || onlyFavorites || query.isNotBlank()) {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text(
+                        if(category=="الكل") "جميع المقالات" else category,
+                        color=navy,
+                        fontWeight=FontWeight.Bold
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text("النتائج: ${filtered.size}",color=muted,
+                        style=MaterialTheme.typography.labelMedium)
+                }
 
-            Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(6.dp))
 
-            LazyColumn(
-                modifier=Modifier.weight(1f),
-                verticalArrangement=Arrangement.spacedBy(9.dp),
-                contentPadding=PaddingValues(bottom=12.dp)
-            ) {
-                items(filtered,key={it.id}) { article ->
-                    Card(
-                        modifier=Modifier.fillMaxWidth()
-                            .clickable { selected=article },
-                        shape=RoundedCornerShape(17.dp),
-                        colors=CardDefaults.cardColors(containerColor=Color.White),
-                        elevation=CardDefaults.cardElevation(2.dp)
-                    ) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(
-                                article.category,
-                                color=gold,
-                                style=MaterialTheme.typography.labelMedium
-                            )
-                            Text(
-                                article.title,
-                                fontWeight=FontWeight.Bold,
-                                style=MaterialTheme.typography.titleMedium,
-                                color=navy
-                            )
-                            Spacer(Modifier.height(5.dp))
-                            Text(
-                                article.extract,
-                                maxLines=3,
-                                color=Color.DarkGray
-                            )
-                            TextButton(
-                                onClick={
-                                    val updated=favorites.toMutableSet()
-                                    if(!updated.add(article.id)) updated.remove(article.id)
-                                    favorites=updated.toSet()
-                                    prefs.edit().putStringSet("favorites",updated).apply()
-                                }
-                            ) {
+                LazyColumn(
+                    modifier=Modifier.weight(1f),
+                    verticalArrangement=Arrangement.spacedBy(9.dp),
+                    contentPadding=PaddingValues(bottom=12.dp)
+                ) {
+                    items(filtered,key={it.id}) { article ->
+                        Card(
+                            modifier=Modifier.fillMaxWidth()
+                                .clickable { selected=article },
+                            shape=RoundedCornerShape(17.dp),
+                            colors=CardDefaults.cardColors(containerColor=Color.White),
+                            elevation=CardDefaults.cardElevation(2.dp)
+                        ) {
+                            Column(Modifier.padding(14.dp)) {
                                 Text(
-                                    if(article.id in favorites) "★ محفوظة" else "☆ أضف للمفضلة"
+                                    article.category,
+                                    color=gold,
+                                    style=MaterialTheme.typography.labelMedium
                                 )
+                                Text(
+                                    article.title,
+                                    fontWeight=FontWeight.Bold,
+                                    style=MaterialTheme.typography.titleMedium,
+                                    color=navy
+                                )
+                                Spacer(Modifier.height(5.dp))
+                                Text(
+                                    article.extract,
+                                    maxLines=3,
+                                    color=Color.DarkGray
+                                )
+                                TextButton(
+                                    onClick={
+                                        val updated=favorites.toMutableSet()
+                                        if(!updated.add(article.id)) updated.remove(article.id)
+                                        favorites=updated.toSet()
+                                        prefs.edit().putStringSet("favorites",updated).apply()
+                                    }
+                                ) {
+                                    Text(
+                                        if(article.id in favorites) "★ محفوظة" else "☆ أضف للمفضلة"
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
+
         }
     }
 
